@@ -1,0 +1,55 @@
+project:
+  name: Delaware Administrative Code
+  version: 1.0
+  description: Http collector pipeline for Delaware Administrative Code
+
+collector:
+  name: delaware_admin
+  network:
+    base_url: "https://regulations.delaware.gov/"
+    headers:
+      User-Agent: "Mozilla/5.0 (X11; Linux x86_64)"
+    timeout: 30
+    verify_ssl: true
+    rate_limit_seconds: 1
+    max_retries: 3
+  scrape_levels:
+    - name: titles
+      entry_path: "/AdminCode"
+      link_pattern: '^/AdminCode/title\d+$'
+      save_raw: false
+    - name: chapters
+      parent: articles
+      link_pattern: '^/AdminCode/title\d+/\d+$'
+      save_raw: false
+    - name: regulation
+      link_pattern: '.*/AdminCode/title\d+/\d+/[a-f0-9\-]{36}$'
+      save_raw: true
+  output:
+    store_raw_file: true
+    raw_file_ext: "pdf"
+    output_dir: "./raw_data"
+
+extractor:
+  name: delaware_admin
+  input:
+    file_ext: "pdf"
+    input_dir: "./raw_data"
+
+transformer:
+  name: transformer
+  output:
+    file_ext: "xml"
+    output_dir: "./structured"
+    validate_output: true
+
+xsd_path: "xsd/admin_code/v1/delaware.xsd"
+
+logging:
+  level: INFO
+  file: scraper.log
+
+error_handling:
+  continue_on_error: true
+  retry_failed: true
+  max_failures: 10

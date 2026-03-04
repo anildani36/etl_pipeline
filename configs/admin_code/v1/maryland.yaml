@@ -1,0 +1,60 @@
+project:
+  name: Maryland Administrative Code
+  version: 1.0
+  description: Http collector pipeline for Maryland Administrative Code
+
+collector:
+  name: maryland_admin
+  network:
+    base_url: "https://regs.maryland.gov/"
+    headers:
+      User-Agent: "Mozilla/5.0 (X11; Linux x86_64)"
+    timeout: 30
+    verify_ssl: true
+    rate_limit_seconds: 1
+    max_retries: 3
+  scrape_levels:
+    - name: titles
+      entry_path: "/us/md/exec/comar"
+      link_pattern: '^/us/md/exec/comar/\d+([A-Z])?$'
+      save_raw: false
+    - name: subtitles
+      parent: titles
+      link_pattern: '^/us/md/exec/comar/\d+\.\d+$'
+      save_raw: false
+    - name: chapter
+      parent: subtitles
+      link_pattern: '^/us/md/exec/comar/\d+\.\d+\.\d+$'
+      save_raw: false
+    - name: regulation
+      parent: chapter
+      link_pattern: '^/us/md/exec/comar/\d+\.\d+\.\d+\.\d+([A-Z])?$'
+      save_raw: true
+  output:
+    store_raw_file: true
+    raw_file_ext: "html"
+    output_dir: "./raw_data"
+
+extractor:
+  name: maryland_admin
+  input:
+    file_ext: "html"
+    input_dir: "./raw_data"
+
+transformer:
+  name: transformer
+  output:
+    file_ext: "xml"
+    output_dir: "./structured"
+    validate_output: true
+
+xsd_path: "xsd/admin_code/v1/kentucky.xsd"
+
+logging:
+  level: INFO
+  file: scraper.log
+
+error_handling:
+  continue_on_error: true
+  retry_failed: true
+  max_failures: 10

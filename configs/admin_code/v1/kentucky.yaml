@@ -1,0 +1,47 @@
+project:
+  name: Kentucky Administrative Code
+  version: 1.0
+  description: Http collector pipeline for Kentucky Administrative Code
+
+collector:
+  name: kentucky_admin
+  network:
+    base_url: "https://apps.legislature.ky.gov/"
+    headers:
+      User-Agent: "Mozilla/5.0 (X11; Linux x86_64)"
+    timeout: 30
+    verify_ssl: true
+    rate_limit_seconds: 1
+    max_retries: 3
+  scrape_levels:
+    - name: regulations
+      entry_path: "services/karmaservice/documents/"
+      save_raw: true
+  output:
+    store_raw_file: true
+    raw_file_ext: "json"
+    output_dir: "./raw_data"
+
+extractor:
+  name: kentucky_admin
+  input:
+    file_ext: "json"
+    input_dir: "./raw_data"
+
+transformer:
+  name: transformer
+  output:
+    file_ext: "xml"
+    output_dir: "./structured"
+    validate_output: true
+
+xsd_path: "xsd/admin_code/v1/kentucky.xsd"
+
+logging:
+  level: INFO
+  file: scraper.log
+
+error_handling:
+  continue_on_error: true
+  retry_failed: true
+  max_failures: 10
