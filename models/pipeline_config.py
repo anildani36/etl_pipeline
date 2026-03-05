@@ -1,4 +1,5 @@
 import os
+import re
 from decimal import Decimal
 from typing import Dict, Optional, Literal, Annotated
 
@@ -64,7 +65,7 @@ class NetworkConfig(BaseModel):
 class ScrapeLevelConfig(BaseModel):
     name: str
     entry_path: Optional[str] = None
-    link_pattern: Optional[str] = None
+    link_pattern: Optional[re.Pattern] = None
     save_raw: bool
 
 

@@ -9,6 +9,10 @@ from models.pipeline_config import PipelineConfig
 from pipeline import Pipeline
 
 logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(name)s - %(funcName)s - %(message)s'
+)
 
 
 def main() -> None:
@@ -40,6 +44,7 @@ Config file must be a valid YAML PipelineConfig.
         logger.error(f"Config file not found: {config_path}")
         logger.error("Example usage:")
         logger.error("python main.py --config configs/admin_code/v1/kentucky.yaml")
+        logger.info("Exiting main program with exist code 1.")
         sys.exit(1)
 
     # ----------------------------
@@ -51,9 +56,11 @@ Config file must be a valid YAML PipelineConfig.
             yaml_config = yaml.safe_load(f)
     except yaml.YAMLError as e:
         logger.exception(f"YAML parsing error in {config_path}: {e}")
+        logger.info("Exiting main program with exist code 1.")
         sys.exit(1)
     except Exception as e:
         logger.exception(f"Failed to read config file: {e}")
+        logger.info("Exiting main program with exist code 1.")
         sys.exit(1)
 
     # ----------------------------
@@ -64,18 +71,21 @@ Config file must be a valid YAML PipelineConfig.
         config = PipelineConfig(**yaml_config)
     except Exception as e:
         logger.exception(f"Invalid configuration structure: {e}")
+        logger.info("Exiting main program with exist code 1.")
         sys.exit(1)
 
     # ----------------------------
     # Run pipeline
     # ----------------------------
     try:
-        logger.info(f"Starting pipeline {config.project.name}: version {config.project.version}")
+        logger.info("Starting pipeline ...")
         pipeline = Pipeline(config)
         pipeline.run()
         logger.info("Pipeline completed successfully.")
+        logger.info("Exiting main program with exist code 0.")
     except Exception as e:
         logger.exception(f"Pipeline execution failed: {e}")
+        logger.info("Exiting main program with exist code 1.")
         sys.exit(1)
 
 

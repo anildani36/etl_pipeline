@@ -1,8 +1,10 @@
+import logging
 from pathlib import Path
 
 from lxml import etree
 from core.interfaces.base_validator import BaseValidator
 
+logger = logging.getLogger(__name__)
 
 class XmlValidator(BaseValidator):
     """
@@ -24,6 +26,7 @@ class XmlValidator(BaseValidator):
             etree.XMLSchemaParseError: If the XSD file is malformed.
             FileNotFoundError: If the path provided does not exist.
         """
+        logger.debug(f"{self.__class__.__name__} Initializing XmlValidator and loading XSD file")
         with open(xsd_path, "rb") as f:
             schema_root = etree.XML(f.read())
         self.schema = etree.XMLSchema(schema_root)
@@ -38,4 +41,5 @@ class XmlValidator(BaseValidator):
         Returns:
             bool: True if the XML conforms to the schema, False otherwise.
         """
+        logger.debug(f"{self.__class__.__name__} Validating XmlValidator against schema")
         return self.schema.validate(tree)

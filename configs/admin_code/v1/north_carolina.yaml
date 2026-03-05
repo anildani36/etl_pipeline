@@ -1,0 +1,55 @@
+project:
+  name: North Carolina Administrative Code
+  version: 1.0
+  description: Http collector pipeline for North Carolina Administrative Code
+
+collector:
+  name: north_carolina_admin
+  network:
+    base_url: "http://reports.oah.state.nc.us/"
+    headers:
+      User-Agent: "Mozilla/5.0 (X11; Linux x86_64)"
+    timeout: 30
+    verify_ssl: true
+    rate_limit_seconds: 1
+    max_retries: 3
+  scrape_levels:
+    - name: titles
+      entry_path: "/ncac.asp"
+      link_pattern: '^ncac.asp\?folderName=\\Title\s+\d+[A-Z]?'
+      save_raw: false
+    - name: chapters
+      parent: articles
+      link_pattern: '^ncac.asp\?folderName=\\(Title.*)\\Chapter\s+\d+'
+      save_raw: false
+    - name: sub_chapters
+      link_pattern: '^\/ncac.*?\/chapter\s+\d+\s+rules.html$'
+      save_raw: true
+  output:
+    store_raw_file: true
+    raw_file_ext: "html"
+    output_dir: "./raw_data"
+
+extractor:
+  name: north_carolina_admin
+  input:
+    file_ext: "html"
+    input_dir: "./raw_data"
+
+transformer:
+  name: transformer
+  output:
+    file_ext: "xml"
+    output_dir: "./structured"
+    validate_output: true
+
+xsd_path: "xsd/admin_code/v1/north_carolina.xsd"
+
+logging:
+  level: INFO
+  file: scraper.log
+
+error_handling:
+  continue_on_error: true
+  retry_failed: true
+  max_failures: 10
