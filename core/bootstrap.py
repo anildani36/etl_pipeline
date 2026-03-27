@@ -13,6 +13,8 @@ def auto_import(package_name: str):
 
 
 def initialize_registry():
-    auto_import("collection")
-    auto_import("extraction")
-    auto_import("transformation")
+    registry_list = ["collection", "extraction", "post_processor", "transformation"]
+
+    for module in registry_list:
+        auto_import(module)
+

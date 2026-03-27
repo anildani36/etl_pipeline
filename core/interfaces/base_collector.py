@@ -2,10 +2,6 @@ from abc import ABC, abstractmethod
 from typing import Iterable
 
 
-from abc import ABC, abstractmethod
-from typing import Iterable
-
-
 class BaseCollector(ABC):
     """
     Abstract base class for all collector implementations.

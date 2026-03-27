@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+from lxml import html
+
 from core.interfaces.base_extractor import BaseExtractor
 from core.registry import register
 from enums.document_status_enum import DocumentStatusEnum
@@ -31,22 +33,26 @@ class VirginiaExtractor(BaseExtractor):
                 tree = self.html_parser.parse(file_path)
 
                 # Extract the required fields from parsed tree
-                article = tree.xpath("//article[@id='admincode']")[0]
+                # article: html.HtmlElement = tree.xpath("//article[@id='admincode']")[0]
+                article = self.html_parser.get_elements_by_xpath(tree, "//article[@id='admincode']")[0]
 
                 # Metadata
-                title = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/title')][1]/text()")[0]
-                agency = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/agency')]/text()")[0]
-                chapter = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/chapter')]/text()")[0]
+                # title: str = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/title')][1]/text()")[0]
+                # agency: str = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/agency')]/text()")[0]
+                # chapter: str = tree.xpath("//section[@class='breadcrumbs']//a[contains(@href,'/chapter')]/text()")[0]
+                title: str = self.html_parser.get_element_text(article, "//section[@class='breadcrumbs']//a[contains(@href,'/title')][1]")[0]
+                agency: str = self.html_parser.get_element_text(article,"//section[@class='breadcrumbs']//a[contains(@href,'/agency')]")[0]
+                chapter: str = self.html_parser.get_element_text(article,"//section[@class='breadcrumbs']//a[contains(@href,'/chapter')]")[0]
 
                 # Section Heading
-                heading = article.xpath("./h2/text()")[0].strip()
+                heading: str = article.xpath("./h2/text()")[0].strip()
                 citation, heading_text = heading.split(".", 1)
 
                 # Get document status
-                status = self.get_doc_status(heading)
+                status: str = self.get_doc_status(heading)
 
                 # Normalize citation
-                citation = self.normalize_citation(citation)
+                citation: str = self.normalize_citation(citation)
                 heading = f"{citation}.{heading_text.strip('.')}" if status == DocumentStatusEnum.CURRENT.value else citation
 
                 # Body paragraphs

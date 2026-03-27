@@ -24,14 +24,14 @@ class KentuckyExtractor(BaseExtractor):
         self.json_parser = JsonParser()
         self.html_parser = HtmlLxmlTreeParser()
 
-    def extract(self) -> List[OutputData]:
+    def extract(self) -> list[OutputData]:
         logger.info(f"Starting {self.__class__.__name__}")
         input_files: list[Path] = self._list_input_files(
             Path(self.config.extractor.input.input_dir),
             self.config.extractor.input.file_ext
         )
 
-        extracted_data: List[OutputData] = []
+        extracted_data: list[OutputData] = []
 
         for file_path in input_files:
             try:
@@ -46,8 +46,7 @@ class KentuckyExtractor(BaseExtractor):
                 if not html_body:
                     continue
 
-                citation_header, citation_text, authority, structured_data = self._parse_html_structure(html_body,
-                                                                                                        regulation_status)
+                citation_header, citation_text, authority, structured_data = self._parse_html_structure(html_body)
 
                 # Add extracted data to list structuring in pydantic model
                 extracted_data.append(OutputData(
@@ -84,7 +83,7 @@ class KentuckyExtractor(BaseExtractor):
         logger.info(f"Finished {self.__class__.__name__}")
         return extracted_data
 
-    def _parse_regulation_headings(self, regulation: Dict) -> tuple[str | None, str | None]:
+    def _parse_regulation_headings(self, regulation: dict) -> tuple[str | None, str | None]:
         """
             Extract level 1 and level 2 heading (title, chapter) from JSON
 
@@ -97,8 +96,8 @@ class KentuckyExtractor(BaseExtractor):
         chapter_data: dict = regulation.get("chapter", {})
         title_data: dict = chapter_data.get("title", {})
 
-        title = None
-        chapter = None
+        title: str = ""
+        chapter: str = ""
 
         if title_data:
             number: str = title_data.get("number")
@@ -114,7 +113,7 @@ class KentuckyExtractor(BaseExtractor):
 
         return title, chapter
 
-    def _parse_engrossed_content(self, detail: Dict) -> tuple[str | None, str | None]:
+    def _parse_engrossed_content(self, detail: dict) -> tuple[str | None, str | None]:
         """
             Extract history and section body from JSON
 
@@ -168,7 +167,7 @@ class KentuckyExtractor(BaseExtractor):
 
         return citation_header, citation_text, authority, section_nodes
 
-    def _extract_sections(self, tree) -> List[Paragraph]:
+    def _extract_sections(self, tree: etree.ElementTree) -> list[Paragraph]:
         """
             Extract level, prefix and corresponding text for the paragraphs
 

@@ -1,7 +1,6 @@
-import traceback
 from pathlib import Path
 import re
-from typing import List, Dict, Any, Optional
+from typing import Optional
 
 from core.interfaces.base_extractor import BaseExtractor
 from core.registry import register

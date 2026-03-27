@@ -1,9 +1,12 @@
 import os
 import re
 from decimal import Decimal
-from typing import Dict, Optional, Literal, Annotated
+from pathlib import Path
+from typing import Dict, Optional, List, Annotated
 
 from pydantic import BaseModel, model_validator, Field
+
+from enums.post_processor_enum import PostProcessorEnum
 
 Version = Annotated[Decimal, Field(max_digits=5, decimal_places=2)]
 
@@ -12,10 +15,9 @@ class PipelineConfig(BaseModel):
     project: ProjectMetadata
     collector: CollectorConfig
     extractor: ExtractorConfig
+    post_processor: PostProcessorConfig
     transformer: TransformerConfig
-    xsd_path: str
-    logging: LoggingConfig
-    error_handling: ErrorHandlingConfig
+    xsd_path: Path
 
     @model_validator(mode='after')
     def append_collector_to_paths(self) -> 'PipelineConfig':
@@ -37,18 +39,26 @@ class ProjectMetadata(BaseModel):
 
 
 class CollectorConfig(BaseModel):
+    enabled: bool
     name: str
     network: NetworkConfig
-    scrape_levels: list[ScrapeLevelConfig]
+    scrape_levels: List[ScrapeLevelConfig]
     output: CollectorOutputConfig
 
 
 class ExtractorConfig(BaseModel):
+    enabled: bool
     name: str
     input: ExtractorInputConfig
 
 
+class PostProcessorConfig(BaseModel):
+    enabled: bool
+    levels: List[PostProcessorLevelConfig]
+
+
 class TransformerConfig(BaseModel):
+    enabled: bool
     name: str
     output: TransformerOutputConfig
 
@@ -70,9 +80,17 @@ class ScrapeLevelConfig(BaseModel):
 
 
 class CollectorOutputConfig(BaseModel):
+    file_naming: CollectorFileNamingConfig
     store_raw_file: bool
     raw_file_ext: str
     output_dir: str
+
+
+class CollectorFileNamingConfig(BaseModel):
+    path_index_start: Optional[int] = None
+    path_index_end: Optional[int] = None
+    separator: str = Field(default='_')
+    decode_url: bool
 
 
 class ExtractorInputConfig(BaseModel):
@@ -80,18 +98,13 @@ class ExtractorInputConfig(BaseModel):
     input_dir: str
 
 
+class PostProcessorLevelConfig(BaseModel):
+    name: PostProcessorEnum
+    processor_name: str
+    enabled: bool
+
+
 class TransformerOutputConfig(BaseModel):
     file_ext: str
     output_dir: str
     validate_output: bool
-
-
-class LoggingConfig(BaseModel):
-    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
-    file: str
-
-
-class ErrorHandlingConfig(BaseModel):
-    continue_on_error: bool
-    retry_failed: bool
-    max_failures: int

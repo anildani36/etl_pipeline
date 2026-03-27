@@ -19,13 +19,17 @@ collector:
       link_pattern: '^ncac.asp\?folderName=\\Title\s+\d+[A-Z]?'
       save_raw: false
     - name: chapters
-      parent: articles
       link_pattern: '^ncac.asp\?folderName=\\(Title.*)\\Chapter\s+\d+'
       save_raw: false
     - name: sub_chapters
       link_pattern: '^\/ncac.*?\/chapter\s+\d+\s+rules.html$'
       save_raw: true
   output:
+    file_naming:
+      path_index_start: -1
+      path_index_end: null
+      separator: "_"
+      decode_url: true
     store_raw_file: true
     raw_file_ext: "html"
     output_dir: "./raw_data"
@@ -39,7 +43,7 @@ extractor:
 transformer:
   name: transformer
   output:
-    file_ext: "xml"
+    file_ext: "xml_tools"
     output_dir: "./structured"
     validate_output: true
 

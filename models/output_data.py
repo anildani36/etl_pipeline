@@ -1,9 +1,9 @@
 from dataclasses import field
 from typing import List, Optional
 
-from pydantic import BaseModel, model_validator, ConfigDict
+from pydantic import BaseModel, model_validator, ConfigDict, Field
 
-from enums.document_status_enum import DocumentStatusEnum
+from enums import DocumentStatusEnum
 from enums.heading_tags_enum import HeadingTagsEnum
 
 
@@ -58,6 +58,7 @@ class Section(BaseModel):
 class Metadata(BaseModel):
     heading_tags: list[HeadingTag] = field(default_factory=list)
     citation: str
+    toc_sort_key: str = Field(min_length=48, max_length=48)
 
 
 class HeadingTag(BaseModel):

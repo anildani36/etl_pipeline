@@ -7,6 +7,7 @@ import yaml
 
 from models.pipeline_config import PipelineConfig
 from pipeline import Pipeline
+from post_processor import PostProcessor
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -67,7 +68,7 @@ Config file must be a valid YAML PipelineConfig.
     # Build pipeline config
     # ----------------------------
     try:
-        logger.info(f"Loading config file to model: {config_path}")
+        logger.info("Loading config file to pydantic model ...")
         config = PipelineConfig(**yaml_config)
     except Exception as e:
         logger.exception(f"Invalid configuration structure: {e}")
@@ -91,3 +92,10 @@ Config file must be a valid YAML PipelineConfig.
 
 if __name__ == "__main__":
     main()
+    # config_path = Path("configs/admin_code/v1/virginia.yaml")
+    # logger.info(f"Reading configuration from {config_path}")
+    # with config_path.open("r", encoding="utf-8") as f:
+    #     yaml_config = yaml.safe_load(f)
+    # config = PipelineConfig(**yaml_config)
+    # post_processor = PostProcessor(config)
+    # post_processor.process()

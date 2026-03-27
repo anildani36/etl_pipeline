@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from core.interfaces.base_parser import BaseParser
+from core.interfaces import BaseParser
 
 
 class HtmlParser(BaseParser):

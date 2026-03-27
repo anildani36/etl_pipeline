@@ -1,7 +1,6 @@
 from typing import Any
 
-from core.interfaces.base_parser import BaseParser
-from models.pipeline_config import PipelineConfig
+from core.interfaces import BaseParser
 
 
 class PdfParser(BaseParser):

@@ -4,6 +4,7 @@ REGISTRY: Dict[str, Dict[str, Callable]] = {
     "collector": {},
     "extractor": {},
     "transformer": {},
+    "post_processor": {},
 }
 
 def register(category: str, name: str):

@@ -3,7 +3,11 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
+from packaging.metadata import Metadata
+
+from enums import HeadingTagsEnum, DocumentStatusEnum
 from models import OutputData
+from models.output_data import HeadingTag, HeadingTagAttributes, Section
 
 
 class BaseExtractor(ABC):
@@ -40,3 +44,39 @@ class BaseExtractor(ABC):
 
         return result[0].strip()
 
+    # def _build_output(self, : str, ag) -> Optional[OutputData]:
+    #     OutputData(
+    #         metadata=Metadata(
+    #             heading_tags=[
+    #                 HeadingTag(
+    #                     level=1,
+    #                     attributes=HeadingTagAttributes(
+    #                         tag=HeadingTagsEnum.TITLE,
+    #                         text=title
+    #                     ),
+    #                 ),
+    #                 HeadingTag(
+    #                     level=2,
+    #                     attributes=HeadingTagAttributes(
+    #                         tag=HeadingTagsEnum.AGENCY,
+    #                         text=agency
+    #                     ),
+    #                 ),
+    #                 HeadingTag(
+    #                     level=3,
+    #                     attributes=HeadingTagAttributes(
+    #                         tag=HeadingTagsEnum.CHAPTER,
+    #                         text=chapter
+    #                     ),
+    #                 )
+    #             ],
+    #             citation=citation,
+    #         ),
+    #         section=Section(
+    #             heading=heading,
+    #             paragraphs=paragraphs
+    #         ),
+    #         authority=authority,
+    #         history=history,
+    #         doc_status=DocumentStatusEnum.from_string(status)
+    #     ))

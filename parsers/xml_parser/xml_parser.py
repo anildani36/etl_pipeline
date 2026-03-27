@@ -1,4 +1,4 @@
-from core.interfaces.base_parser import BaseParser
+from core.interfaces import BaseParser
 from models.pipeline_config import PipelineConfig
 
 
